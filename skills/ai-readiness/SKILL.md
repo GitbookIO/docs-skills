@@ -22,12 +22,14 @@ Run each check against every page you are given. Report a pass or a fail with th
 | Empty sections | No heading is immediately followed by another heading of the same or a higher level. A heading followed by a code block is not empty. | Empty sections produce empty chunks. |
 | Complete tables | Data tables have a header row and no empty cells; a cell that would be empty says "None". Skip tables used for layout. | Agents read tables row by row and can drop rows with gaps. |
 | Broken links | Relative links and image paths resolve to a file. | Agents follow links literally. |
-| Listed in navigation | Every page is listed in the navigation file, and has no `hidden: true` unless it is deliberately hidden. | Unlisted pages may not be published or indexed. |
+| Listed in navigation | Every page is listed in the navigation file, and is not marked hidden, unlisted, or draft unless that is deliberate. | Unlisted pages may not be published or indexed. |
 
 Notes on specific checks:
 
 - **Opening and the description.** Some platforms print the description under the title in the Markdown they serve to agents. GitBook does. On those platforms, a page with a description passes "Opening" even when its body starts with an image or a callout.
-- **Listed in navigation.** This applies to GitBook and other sites whose navigation is defined in a file such as `SUMMARY.md`. If the docs have no navigation file you can read, mark the check N/A.
+- **Listed in navigation.** This applies when the navigation is defined in a file you can read, such as `SUMMARY.md`, `sidebars.js`, `docs.json`, or `mkdocs.yml`. The frontmatter field that hides a page differs by platform: `hidden`, `unlisted`, and `draft` are common. If the navigation is generated from the folder structure, or you cannot read it, mark the check N/A.
+- **Description.** Most Markdown platforms read a `description` field from frontmatter. If the platform has no such field, mark the check N/A and say so. Do not add a field the platform ignores.
+- **Markdown only.** These checks read Markdown and MDX source. For docs written in another format, such as reStructuredText or AsciiDoc, apply the same ideas by reading; the syntax examples here will not match.
 - **Example content passes.** A page that documents tables or headings may show an empty cell or a bare heading on purpose.
 - **Images with a caption.** An image with empty alt text and a real caption still fails "Alt text", but fix images with neither first.
 
