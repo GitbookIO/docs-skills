@@ -9,13 +9,19 @@ AI assistants answer questions from documentation by retrieving chunks of a page
 
 ## What to check
 
-Run the checks on the source Markdown when you have it. With only the URL of a published site, check the Markdown the site serves to agents instead:
+Run the checks on the source Markdown when you have it. With only the URL of a published site, look for the source first: an "Edit this page" or "View source" link on a page often leads to a public repository. Source gives the most accurate results.
+
+If there is no source, check what the site serves to agents:
 
 - Look for `llms.txt` at the root of the site. It lists the pages, usually with a description for each.
 - Try a page address with `.md` added. Many docs platforms serve clean Markdown this way.
 - If the site serves no Markdown, read the HTML and say so in the report.
 
-Say in the report which one you checked. Served Markdown shows what an agent receives, but it cannot show the navigation file or hidden pages.
+A redirect to a sign-in page, or a page that says "not found", means the file is not there, whatever the status code. Report it: an agent that asks for a missing page should get a 404, not a login page.
+
+Say in the report which one you checked. Served Markdown and HTML show what an agent receives, but they cannot show the navigation file or hidden pages.
+
+On a large site, check a sample: the most-visited pages plus a random set. Say how many pages you checked out of how many.
 
 ## Checks
 
@@ -40,6 +46,8 @@ Notes on specific checks:
 - **Description in the index.** If the site has an `llms.txt`, read each page's entry there too. That line is what an agent sees before it fetches the page. An entry with no description, or with a fragment such as "Integration Guide", fails "Description".
 - **Listed in navigation.** This applies when the navigation is defined in a file you can read, such as `SUMMARY.md`, `sidebars.js`, `docs.json`, or `mkdocs.yml`. The frontmatter field that hides a page differs by platform: `hidden`, `unlisted`, and `draft` are common. If the navigation is generated from the folder structure, or you cannot read it, mark the check N/A.
 - **Description.** Most Markdown platforms read a `description` field from frontmatter. If the platform has no such field, mark the check N/A and say so. Do not add a field the platform ignores.
+- **Description in HTML.** Many sites fill an empty description with the first words of the page. When you only have HTML, a description that repeats the opening text, or starts with a heading, counts as missing.
+- **Broken links.** Resolve a link the way the platform does. Some platforms link to files (`setup.md`), others to URL paths (`setup/`). On a sample, a link to a page you did not fetch is unknown, not broken: test it against the sitemap or the live site, or report the check as not run.
 - **Markdown only.** These checks read Markdown and MDX source. For docs written in another format, such as reStructuredText or AsciiDoc, apply the same ideas by reading; the syntax examples here will not match.
 - **Example content passes.** A page that documents tables or headings may show an empty cell or a bare heading on purpose.
 - **Images with a caption.** An image with empty alt text and a real caption still fails "Alt text", but fix images with neither first.
