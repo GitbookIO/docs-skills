@@ -1,11 +1,21 @@
 ---
 name: ai-readiness
-description: "Check or fix documentation pages for AI readability, so AI assistants, Ask AI, RAG pipelines, and other LLM retrieval systems can retrieve, chunk, and quote them accurately. Use when a writer asks whether docs are AI-ready or LLM-ready, how pages will chunk for retrieval, or to audit or fix pages for AI assistants. Runs page checks on source Markdown (description, opening, body content, values in images, alt text, link text, empty sections, tables, broken links, navigation listing), keeps a separate list of notes to read before calling them problems, and reports a pass or fail per page with the offending line. Works on docs from any platform."
+description: "Check or fix documentation pages for AI readability, so AI assistants, Ask AI, RAG pipelines, and other LLM retrieval systems can retrieve, chunk, and quote them accurately. Use when a writer asks whether docs are AI-ready or LLM-ready, how pages will chunk for retrieval, or to audit or fix pages for AI assistants. Runs page checks on source Markdown, or on the Markdown a published site serves (description, opening, body content, values in images, alt text, link text, empty sections, tables, broken links, navigation listing), keeps a separate list of notes to read before calling them problems, and reports a pass or fail per page with the offending line. Works on docs from any platform."
 ---
 
 # AI readability check
 
 AI assistants answer questions from documentation by retrieving chunks of a page, not the whole page. A page is AI-readable when every chunk can stand on its own, the page says what it is about in the first lines, and the facts an agent needs are stated as plain, quotable text.
+
+## What to check
+
+Run the checks on the source Markdown when you have it. With only the URL of a published site, check the Markdown the site serves to agents instead:
+
+- Look for `llms.txt` at the root of the site. It lists the pages, usually with a description for each.
+- Try a page address with `.md` added. Many docs platforms serve clean Markdown this way.
+- If the site serves no Markdown, read the HTML and say so in the report.
+
+Say in the report which one you checked. Served Markdown shows what an agent receives, but it cannot show the navigation file or hidden pages.
 
 ## Checks
 
@@ -26,7 +36,8 @@ Run each check against every page you are given. Report a pass or a fail with th
 
 Notes on specific checks:
 
-- **Opening and the description.** Some platforms print the description under the title in the Markdown they serve to agents. GitBook does. On those platforms, a page with a description passes "Opening" even when its body starts with an image or a callout.
+- **Opening and the description.** Some platforms print the description under the title in the Markdown they serve to agents. To find out, fetch one page with `.md` added and look at the first lines after the title. On those platforms, a page with a description passes "Opening" even when its body starts with an image or a callout.
+- **Description in the index.** If the site has an `llms.txt`, read each page's entry there too. That line is what an agent sees before it fetches the page. An entry with no description, or with a fragment such as "Integration Guide", fails "Description".
 - **Listed in navigation.** This applies when the navigation is defined in a file you can read, such as `SUMMARY.md`, `sidebars.js`, `docs.json`, or `mkdocs.yml`. The frontmatter field that hides a page differs by platform: `hidden`, `unlisted`, and `draft` are common. If the navigation is generated from the folder structure, or you cannot read it, mark the check N/A.
 - **Description.** Most Markdown platforms read a `description` field from frontmatter. If the platform has no such field, mark the check N/A and say so. Do not add a field the platform ignores.
 - **Markdown only.** These checks read Markdown and MDX source. For docs written in another format, such as reStructuredText or AsciiDoc, apply the same ideas by reading; the syntax examples here will not match.
