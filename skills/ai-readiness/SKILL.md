@@ -1,33 +1,60 @@
 ---
 name: ai-readiness
-description: "Check or fix documentation pages for AI readability, so AI assistants, Ask AI, RAG pipelines, and other LLM retrieval systems can retrieve, chunk, and quote them accurately. Use when a writer asks whether docs are AI-ready or LLM-ready, how pages will chunk for retrieval, or to audit or fix pages for AI assistants. Runs checks A-1 to A-10 (description, opening paragraph, headings, empty sections, section length, tables, values in images, leading pronouns, link text, SUMMARY.md listing) and reports a pass or fail per page with the offending line."
+description: "Check or fix documentation pages for AI readability, so AI assistants, Ask AI, RAG pipelines, and other LLM retrieval systems can retrieve, chunk, and quote them accurately. Use when a writer asks whether docs are AI-ready or LLM-ready, how pages will chunk for retrieval, or to audit or fix pages for AI assistants. Runs page checks on source Markdown (description, opening, body content, values in images, alt text, link text, empty sections, tables, broken links, navigation listing), keeps a separate list of notes to read before calling them problems, and reports a pass or fail per page with the offending line. Works on docs from any platform."
 ---
 
 # AI readability check
 
-AI assistants answer questions from documentation by retrieving chunks of a page, not the whole page. A page is AI-readable when every chunk can stand on its own, the page says what it is about in the first lines, and the facts an agent needs are stated as plain, quotable sentences.
+AI assistants answer questions from documentation by retrieving chunks of a page, not the whole page. A page is AI-readable when every chunk can stand on its own, the page says what it is about in the first lines, and the facts an agent needs are stated as plain, quotable text.
 
 ## Checks
 
-Run each check against every page you are given. Report a pass or a fail with the line that fails.
+Run each check against every page you are given. Report a pass or a fail with the line that fails. A fail on one of these can cost an agent an answer.
 
-| ID | Check | Why it matters |
-|----|-------|----------------|
-| A-1 | Frontmatter has a description of 50 to 160 characters that states what the page covers. | Search results and some retrieval systems use the description to summarize the page. "Mock page for..." or an empty description fails. |
-| A-2 | The first paragraph after the title answers "what is this and who is it for" in two sentences or fewer. | The opening chunk is the one most often retrieved. |
-| A-3 | Every heading is specific enough to be understood out of context. "Overview" or "Details" fails; "Availability profile settings" passes. | Headings become chunk titles. |
-| A-4 | No heading is immediately followed by another heading. | Empty sections produce empty chunks. |
-| A-5 | Each section is between roughly 40 and 300 words. | Very short sections lose context, and very long ones are more likely to be split mid-thought. Treat the range as a rough target. |
-| A-6 | Tables have a header row and no empty cells; a cell that would be empty says "None". | Agents read tables row by row and drop rows with gaps. |
-| A-7 | Technical values (field names, paths, limits, defaults) appear in prose or tables as literal text, not only in images. | Images are invisible to most retrieval. |
-| A-8 | Pronouns at the start of a paragraph ("It", "This", "They") are replaced with the noun they refer to. | A chunk that starts with "This" has no subject once cut from its neighbor. |
-| A-9 | Link text names the destination. "See below" or "here" fails. | Agents cannot follow "below." |
-| A-10 | Every page is listed in `SUMMARY.md` and has no `hidden: true` unless it is deliberately hidden. | Unlisted pages are not indexed by the published site. |
+| Check | What passes | Why it matters |
+|-------|-------------|----------------|
+| Description | Frontmatter has a description that states what the page covers. An empty description, a placeholder such as "Mock page for...", or the title again with a few words added fails. Aim for 50 to 160 characters. | Search results and some retrieval systems use the description to summarize the page, and agents often choose which page to fetch from it. |
+| Opening | The first block after the title is a paragraph that answers "what is this and who is it for" in two sentences or fewer. A page that opens with an image, a callout, or a heading fails. | The opening chunk is the one most often retrieved. |
+| Body content | The page has body content. A page with only a title, or under about 30 words, fails unless it holds a code sample, a table, or generated content such as an API reference. | An agent that fetches a stub page gets nothing. |
+| Values as text | Technical values (field names, paths, limits, defaults) appear in prose or tables as literal text, not only in images. | Images are invisible to most retrieval. |
+| Alt text | Every image has alt text that says what the image shows. Decorative images are the only exception. | Alt text is the only part of an image most agents can read. |
+| Link text | Link text names the destination. "See below", "here", or "learn more" fails. So does a pointer with no link at all, such as "see our page about DNS". | Agents cannot follow "below", and link text is how an agent decides what to fetch next. |
+| Empty sections | No heading is immediately followed by another heading of the same or a higher level. A heading followed by a code block is not empty. | Empty sections produce empty chunks. |
+| Complete tables | Data tables have a header row and no empty cells; a cell that would be empty says "None". Skip tables used for layout. | Agents read tables row by row and can drop rows with gaps. |
+| Broken links | Relative links and image paths resolve to a file. | Agents follow links literally. |
+| Listed in navigation | Every page is listed in the navigation file, and has no `hidden: true` unless it is deliberately hidden. | Unlisted pages may not be published or indexed. |
 
-> **Note:** A-10 applies to GitBook and other sites whose navigation is defined in `SUMMARY.md`. If the docs have no `SUMMARY.md`, mark A-10 as N/A.
+Notes on specific checks:
+
+- **Opening and the description.** Some platforms print the description under the title in the Markdown they serve to agents. GitBook does. On those platforms, a page with a description passes "Opening" even when its body starts with an image or a callout.
+- **Listed in navigation.** This applies to GitBook and other sites whose navigation is defined in a file such as `SUMMARY.md`. If the docs have no navigation file you can read, mark the check N/A.
+- **Example content passes.** A page that documents tables or headings may show an empty cell or a bare heading on purpose.
+- **Images with a caption.** An image with empty alt text and a real caption still fails "Alt text", but fix images with neither first.
+
+## Notes
+
+These patterns are worth reading, but each one produces many false positives. List them apart from the checks. Report one as a problem only after you have read it in context.
+
+| Note | When it is a real problem |
+|------|---------------------------|
+| Generic headings | A heading such as "Overview" or "Details" says nothing once cut from the page. Standard section names such as "FAQ", "Troubleshooting", and "Prerequisites" are fine. |
+| Pronoun openers | A section whose first sentence opens with "It", "This", or "They", and whose noun is in an earlier section. "This page" and "This setting" are fine, because the noun is in the sentence. |
+| Section length | Each section is between roughly 40 and 300 words. Very short sections lose context, and very long ones are more likely to be split mid-thought. Treat the range as a rough target. |
+| Short or long description | Under 50 characters is fine when the description names what the page covers. Over 160 may be cut short in an index. |
+| Generic title | A title such as "Overview" or "Configuration" alone gives keyword search nothing to match. |
+
+## What to leave out
+
+- Translated copies. Audit the source language.
+- Changelogs and release notes. They are historical, and rewriting them changes the record.
+- Pages generated from a specification, such as an API reference. Fix the specification, not the page.
 
 ## How to report
 
-Produce one table per page with the ID, pass or fail, and the offending line for each fail. Then list the fixes in order of impact: A-1 and A-2 first, then A-3 and A-8, then the rest. If asked to fix, apply only the failing items and leave passing text alone.
+Produce one table per page with the check name, pass or fail, and the offending line for each fail. List notes after the table, and only the ones that are real problems after reading.
 
-Do not rewrite voice. Do not add marketing language. Do not invent facts to fill a description; derive it from the page body.
+For more than about ten pages, lead with one table of how many pages fail each check, then the pages that most need work. Say which counts you sampled and which you read in full.
+
+List the fixes in order of impact: Description, Body content, and Broken links first; then Opening, Alt text, Values as text, and Link text; then the rest. If asked to fix, apply only the failing items and leave passing text alone.
+
+Do not rewrite voice. Do not add marketing language. Do not invent facts to fill a description or alt text; derive them from the page body, and view the image before you describe it.
